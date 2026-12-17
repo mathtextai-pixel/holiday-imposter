@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holiday Imposter: Live Classroom Edition</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Fredoka for playful headings, Inter for crisp readability -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Custom Theme Variables & Typography */
+:root {
+  --bg-deep: #0b2533;
+  --bg-mid: #123c52;
+  --gold: #f5c242;
+  --berry: #d93848;
+  --snow: #f4f8fb;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top, #184e68 0%, #0b2533 65%, #071924 100%);
+  color: var(--snow);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input { user-select: text; }
+h1, h2, h3, .font-display {
+  font-family: 'Fredoka', sans-serif;
+}
+/* Gently Falling Snowflakes Background */
+#snow-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.snowflake {
+  position: absolute;
+  top: -20px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1rem;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(105vh) translateX(30px) rotate(360deg); opacity: 0; }
+}
+/* 3D Card Flip Animation for Secret Role Reveal */
+.perspective-1000 { perspective: 1000px; }
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+}
+.flip-card-inner.is-flipped { transform: rotateY(180deg); }
+.flip-card-front, .flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 1.75rem;
+}
+.flip-card-back { transform: rotateY(180deg); }
+/* Bubbly Festive Buttons */
+.btn-festive { transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease; }
+.btn-festive:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+.btn-festive:active:not(:disabled) { transform: translateY(2px); }
+.btn-festive:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Glassmorphism Card Panels */
+.glass-panel {
+  background: rgba(18, 60, 82, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+/* Screen Fade Transitions */
+.screen { display: none; animation: fadeIn 0.3s ease-out forwards; }
+.screen.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Pulse animation for low timer */
+@keyframes urgentPulse {
+  0%, 100% { transform: scale(1); color: #ff6b7a; }
+  50% { transform: scale(1.05); color: #ffffff; }
+}
+.timer-urgent { animation: urgentPulse 1s infinite; }
+/* Slow ornament bounce for student lobby */
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+.float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
+</style>
+</head>
+<body class="relative flex flex-col min-h-screen">
+<!-- Background Snow Layer -->
+<div id="snow-container" aria-hidden="true"></div>
+<!-- Top Header Bar -->
+<header class="relative z-10 w-full max-w-6xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
+<div class="flex items-center gap-3 cursor-pointer" onclick="handleHeaderClick()">
+<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center shadow-lg text-slate-900">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+</svg>
+</div>
+<div>
+<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-none">
+Holiday <span class="text-amber-300">Imposter</span>
+</h1>
+<p class="text-xs sm:text-sm text-sky-200/80 font-medium">Live Classroom Chromebook Edition</p>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-3">
+<!-- Connection Status Badge -->
+<div id="conn-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-100">
+<span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span id="conn-text">Connecting...</span>
+</div>
+<!-- Sound Effects Toggle -->
+<button id="sound-toggle" onclick="window.toggleSound()" class="btn-festive flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-semibold text-white">
+<span id="sound-icon">🔔</span>
+<span id="sound-label" class="hidden sm:inline">Sound On</span>
+</button>
+</div>
+</header>
+<!-- Main App Container -->
+<main class="relative z-10 flex-1 flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-4 py-6">
+<!-- ============================================== -->
+<!-- SCREEN 1: HOME (CHOOSE TEACHER OR STUDENT) -->
+<!-- ============================================== -->
+<section id="screen-home" class="screen active w-full max-w-3xl">
+<div class="glass-panel rounded-3xl p-6 sm:p-10 w-full text-center">
+<span class="inline-block px-4 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs sm:text-sm font-bold uppercase tracking-wider mb-3 border border-amber-300/30">
+❄️ Real-Time Multiplayer
+</span>
+<h2 class="text-3xl sm:text-5xl font-bold text-white mb-3">Welcome to Holiday Imposter!</h2>
+<p class="text-sky-100/85 text-base sm:text-lg max-w-xl mx-auto mb-8">
+Every student pulls up their secret word right on their own Chromebook using a 4-letter Room Code.
+</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<!-- Teacher Button -->
+<button id="btn-host-mode" onclick="window.createTeacherRoom()" class="btn-festive group flex flex-col items-center justify-center p-8 rounded-3xl bg-gradient-to-br from-rose-500 via-red-500 to-rose-700 border-2 border-rose-300/40 shadow-[0_12px_30px_rgba(217,56,72,0.4)] text-white">
+<div class="text-5xl mb-3 group-hover:scale-110 transition-transform">🧑‍🏫</div>
+<span class="font-display text-2xl sm:text-3xl font-bold mb-1">Teacher / Host</span>
+<span class="text-sm text-rose-100/90 font-medium">Create a room &amp; project the code</span>
+</button>
+<!-- Student Button -->
+<button id="btn-student-mode" onclick="window.openStudentJoin()" class="btn-festive group flex flex-col items-center justify-center p-8 rounded-3xl bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 border-2 border-emerald-300/40 shadow-[0_12px_30px_rgba(16,185,129,0.35)] text-white">
+<div class="text-5xl mb-3 group-hover:scale-110 transition-transform">💻</div>
+<span class="font-display text-2xl sm:text-3xl font-bold mb-1">Student / Join</span>
+<span class="text-sm text-emerald-100/90 font-medium">Enter the 4-letter Room Code</span>
+</button>
+</div>
+<!-- Error / Status Notice -->
+<div id="home-error" class="hidden mt-6 p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-100 text-sm font-medium"></div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 2: TEACHER DASHBOARD (LOBBY) -->
+<!-- ============================================== -->
+<section id="screen-teacher-lobby" class="screen w-full">
+<div class="glass-panel rounded-3xl p-6 sm:p-8 w-full">
+<!-- Top Room Code Banner -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-6 bg-slate-900/55 rounded-2xl p-5 sm:p-6 border border-amber-300/30 mb-6">
+<div class="text-center md:text-left">
+<p class="text-sky-200/80 text-sm font-bold uppercase tracking-widest mb-1">
+Join on your Chromebook
+</p>
+<p class="text-white text-lg sm:text-xl font-medium">
+Click <span class="text-emerald-300 font-bold">Student / Join</span> and enter this code:
+</p>
+</div>
+<div class="flex items-center gap-3">
+<div id="teacher-room-code" class="font-display text-5xl sm:text-6xl font-bold tracking-[0.22em] text-amber-300 bg-slate-950/70 px-6 py-3 rounded-2xl border-2 border-amber-300/50 shadow-inner select-all">
+----
+</div>
+<button onclick="window.copyRoomCode()" title="Copy Code" class="btn-festive p-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xl">
+📋
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+<!-- Left: Settings -->
+<div class="lg:col-span-5 flex flex-col gap-5">
+<!-- Category Selection -->
+<div class="bg-slate-900/40 rounded-2xl p-5 border border-white/10">
+<label class="font-display text-lg font-semibold text-white flex items-center gap-2 mb-3">
+<span>🎁</span> Category
+</label>
+<div id="teacher-category-grid" class="grid grid-cols-2 gap-2.5">
+<!-- Filled by JS -->
+</div>
+</div>
+<!-- Imposter Count -->
+<div class="bg-slate-900/40 rounded-2xl p-5 border border-white/10">
+<label class="font-display text-lg font-semibold text-white flex items-center gap-2 mb-3">
+<span>🕵️</span> Number of Imposters
+</label>
+<div class="grid grid-cols-3 gap-3">
+<button type="button" onclick="window.setImposterCount(1)" data-imp="1" class="imp-btn btn-festive py-3 rounded-xl font-bold text-lg border-2 border-amber-300 bg-amber-400 text-slate-900 shadow-lg">1</button>
+<button type="button" onclick="window.setImposterCount(2)" data-imp="2" class="imp-btn btn-festive py-3 rounded-xl font-bold text-lg border-2 border-white/15 bg-white/10 text-white hover:bg-white/20">2</button>
+<button type="button" onclick="window.setImposterCount(3)" data-imp="3" class="imp-btn btn-festive py-3 rounded-xl font-bold text-lg border-2 border-white/15 bg-white/10 text-white hover:bg-white/20">3</button>
+</div>
+<p id="imposter-hint" class="text-xs text-sky-200/70 mt-3 text-center">
+Need at least 3 players to start!
+</p>
+</div>
+</div>
+<!-- Right: Live Player Roster -->
+<div class="lg:col-span-7 bg-slate-900/40 rounded-2xl p-5 border border-white/10 flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-display text-xl font-bold text-white flex items-center gap-2">
+<span>🧑‍🎄</span> Players Joined
+<span id="teacher-player-count" class="ml-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-sm border border-amber-300/30">0</span>
+</h3>
+<span class="text-xs text-sky-200/70">Updates live</span>
+</div>
+<div id="teacher-roster" class="flex-1 min-h-[180px] max-h-[300px] overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start pr-1">
+<!-- Filled by JS -->
+</div>
+</div>
+</div>
+<!-- Start Round Button -->
+<button id="btn-start-round" onclick="window.startTeacherRound()" class="btn-festive w-full py-5 rounded-2xl bg-gradient-to-r from-rose-500 via-red-500 to-rose-600 text-white font-display text-2xl sm:text-3xl font-bold shadow-[0_10px_30px_rgba(217,56,72,0.45)] border-b-4 border-rose-800 flex items-center justify-center gap-3">
+<span>Start Round &amp; Deal Secret Words</span>
+<span>🚀</span>
+</button>
+<p id="teacher-lobby-msg" class="text-center text-sm text-amber-200 mt-3 h-5"></p>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 3: TEACHER DASHBOARD (PLAYING / TIMER) -->
+<!-- ============================================== -->
+<section id="screen-teacher-playing" class="screen w-full">
+<div class="glass-panel rounded-3xl p-6 sm:p-10 w-full text-center">
+<div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+<span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-300/30 text-sm font-bold uppercase tracking-wider">
+<span>🗣️</span> Discussion &amp; Voting
+</span>
+<span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-amber-300 border border-white/15 text-sm font-bold">
+Room: <span id="playing-room-code">----</span>
+</span>
+</div>
+<div class="mb-2 text-sky-200/90 text-lg font-medium">
+Category: <span id="playing-category" class="text-amber-300 font-bold">--</span>
+&nbsp;•&nbsp;
+Imposters Hidden: <span id="playing-imposters" class="text-rose-400 font-bold">1</span>
+</div>
+<p class="text-xs text-sky-200/60 mb-4">
+🔒 Secret word &amp; imposters are hidden from the projector! Students see their roles on their Chromebooks.
+</p>
+<!-- Countdown Timer Display -->
+<div class="my-5 flex flex-col items-center">
+<div id="teacher-timer-display" class="font-display text-7xl sm:text-8xl font-bold tracking-wider text-white drop-shadow-lg tabular-nums leading-none">
+03:00
+</div>
+<!-- Timer Controls -->
+<div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+<button id="timer-toggle-btn" onclick="window.toggleTimer()" class="btn-festive px-6 py-2.5 rounded-xl bg-amber-400 text-slate-900 font-bold text-base shadow-md">
+⏸ Pause
+</button>
+<button onclick="window.adjustTimer(60)" class="btn-festive px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/15">
++1 Min
+</button>
+<button onclick="window.adjustTimer(-30)" class="btn-festive px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/15">
+-30s
+</button>
+<button onclick="window.resetTimer()" class="btn-festive px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/15">
+Reset
+</button>
+</div>
+</div>
+<!-- Rotating Prompt Ideas -->
+<div class="bg-slate-900/50 rounded-2xl p-5 sm:p-6 border border-white/10 max-w-2xl mx-auto mb-8 text-left">
+<div class="flex items-center justify-between mb-2">
+<h3 class="font-display text-lg font-bold text-amber-300 flex items-center gap-2">
+<span>💡</span> Classroom Clue Prompt
+</h3>
+<button onclick="window.nextPromptTip()" class="text-xs font-bold text-sky-300 hover:text-white underline underline-offset-4">
+Next Question →
+</button>
+</div>
+<p id="prompt-tip-text" class="text-xl sm:text-2xl font-medium text-white">
+"What does it smell or taste like?"
+</p>
+</div>
+<!-- Reveal Results Button -->
+<button onclick="window.revealResults()" class="btn-festive w-full max-w-md mx-auto py-5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-display text-2xl font-bold shadow-[0_10px_30px_rgba(217,56,72,0.45)] border-b-4 border-rose-800 flex items-center justify-center gap-2">
+<span>🔍</span> Reveal Imposter &amp; Word
+</button>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 4: TEACHER / STUDENT RESULTS REVEAL -->
+<!-- ============================================== -->
+<section id="screen-results" class="screen w-full max-w-2xl mx-auto">
+<div class="glass-panel rounded-3xl p-6 sm:p-10 w-full text-center border-2 border-amber-300/40">
+<div class="text-6xl mb-3">🎉</div>
+<h2 class="text-3xl sm:text-5xl font-bold text-white mb-6">Case Closed!</h2>
+<!-- Revealed Imposters -->
+<div class="bg-rose-500/20 border-2 border-rose-400/50 rounded-2xl p-6 mb-5">
+<p class="text-rose-200 text-sm font-bold uppercase tracking-widest mb-3">
+The Imposter(s) Were...
+</p>
+<div id="results-imposters" class="font-display text-3xl sm:text-4xl font-bold text-white flex flex-wrap items-center justify-center gap-3">
+<!-- Filled by JS -->
+</div>
+</div>
+<!-- Revealed Secret Word -->
+<div class="bg-emerald-500/20 border-2 border-emerald-400/50 rounded-2xl p-6 mb-8">
+<p class="text-emerald-200 text-sm font-bold uppercase tracking-widest mb-1">
+The Secret Holiday Word Was
+</p>
+<div id="results-word" class="font-display text-4xl sm:text-5xl font-bold text-amber-300 mb-1">
+--
+</div>
+<p id="results-category" class="text-sm text-sky-100/80 font-medium">
+Category: --
+</p>
+</div>
+<!-- Teacher Actions -->
+<div id="results-teacher-actions" class="hidden grid-cols-1 sm:grid-cols-2 gap-4">
+<button onclick="window.nextRoundSameRoom()" class="btn-festive py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-900 font-display text-xl font-bold shadow-lg border-b-4 border-amber-700">
+🔄 Play Next Round
+</button>
+<button onclick="window.returnToTeacherLobby()" class="btn-festive py-4 px-6 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-display text-xl font-bold border border-white/20">
+⚙️ Lobby &amp; Settings
+</button>
+</div>
+<!-- Student Waiting Message -->
+<div id="results-student-waiting" class="hidden py-3 px-5 rounded-2xl bg-white/10 border border-white/15 text-sky-100 font-medium">
+Waiting for your teacher to start the next round... ❄️
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 5: STUDENT JOIN FORM -->
+<!-- ============================================== -->
+<section id="screen-student-join" class="screen w-full max-w-md mx-auto">
+<div class="glass-panel rounded-3xl p-6 sm:p-8 w-full text-center">
+<div class="text-5xl mb-3">💻</div>
+<h2 class="text-3xl font-bold text-white mb-2">Join Your Class</h2>
+<p class="text-sky-100/80 text-sm sm:text-base mb-6">
+Look at the smartboard for the 4-letter Room Code!
+</p>
+<div class="space-y-4 text-left mb-6">
+<div>
+<label for="input-room-code" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+4-Letter Room Code
+</label>
+<input id="input-room-code" type="text" maxlength="4" placeholder="SNOW" autocomplete="off"
+class="w-full text-center font-display text-4xl font-bold tracking-[0.3em] uppercase py-3.5 px-4 rounded-2xl bg-slate-900/70 border-2 border-white/20 focus:border-amber-300 focus:outline-none text-white placeholder-white/25">
+</div>
+<div>
+<label for="input-student-name" class="block text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
+Your First Name or Nickname
+</label>
+<input id="input-student-name" type="text" maxlength="16" placeholder="e.g. Alex" autocomplete="off"
+class="w-full text-center font-display text-2xl font-semibold py-3.5 px-4 rounded-2xl bg-slate-900/70 border-2 border-white/20 focus:border-emerald-300 focus:outline-none text-white placeholder-white/25">
+</div>
+</div>
+<div id="join-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-100 text-sm font-medium"></div>
+<button id="btn-join-submit" onclick="window.joinStudentRoom()" class="btn-festive w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-display text-2xl font-bold shadow-[0_10px_25px_rgba(16,185,129,0.35)] border-b-4 border-emerald-800">
+Join Game 🎄
+</button>
+<button onclick="window.showScreen('home')" class="mt-4 text-sm text-sky-200/80 hover:text-white underline underline-offset-4">
+← Back to Home
+</button>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 6: STUDENT LOBBY (WAITING) -->
+<!-- ============================================== -->
+<section id="screen-student-lobby" class="screen w-full max-w-md mx-auto">
+<div class="glass-panel rounded-3xl p-8 w-full text-center">
+<div class="float-slow text-7xl mb-4 inline-block">❄️</div>
+<h2 class="text-3xl font-bold text-white mb-2">You're in!</h2>
+<p class="text-sky-100/85 text-lg mb-6">
+Waiting for your teacher to start the round...
+</p>
+<div class="bg-slate-900/50 rounded-2xl p-4 border border-white/10 inline-flex flex-col items-center gap-1 min-w-[200px]">
+<span class="text-xs font-bold uppercase tracking-widest text-amber-300">Room Code</span>
+<span id="student-lobby-code" class="font-display text-3xl font-bold tracking-[0.2em] text-white">----</span>
+<span class="text-sm text-emerald-300 font-semibold mt-1">
+Playing as: <span id="student-lobby-name">Student</span>
+</span>
+</div>
+</div>
+</section>
+<!-- ============================================== -->
+<!-- SCREEN 7: STUDENT SECRET ROLE CARD -->
+<!-- ============================================== -->
+<section id="screen-student-playing" class="screen w-full max-w-md mx-auto">
+<div class="flex items-center justify-between mb-3 px-2">
+<span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300">
+Room: <span id="student-playing-code">----</span>
+</span>
+<span class="text-xs sm:text-sm font-bold text-sky-200">
+<span id="student-playing-name">Student</span>
+</span>
+</div>
+<!-- 3D Flip Card for Privacy -->
+<div class="perspective-1000 w-full h-[400px] sm:h-[430px] mb-5">
+<div id="student-role-card" class="flip-card-inner">
+<!-- CARD FRONT (Hidden / Safe for nearby classmates) -->
+<div class="flip-card-front glass-panel flex flex-col items-center justify-center p-8 text-center border-2 border-amber-300/40 cursor-pointer" onclick="window.toggleStudentCard(true)">
+<div class="w-24 h-24 rounded-full bg-white/10 flex items-center justify-center text-5xl mb-5 border border-white/20 shadow-inner">
+🤫
+</div>
+<h2 class="text-3xl sm:text-4xl font-bold text-white mb-3">
+Top Secret!
+</h2>
+<p class="text-sky-100/80 text-base sm:text-lg max-w-xs mb-8">
+Shield your Chromebook screen, then tap below to peek at your role.
+</p>
+<button type="button" class="btn-festive px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-900 font-display text-xl font-bold shadow-[0_8px_25px_rgba(245,194,66,0.4)] border-b-4 border-amber-700">
+👀 Tap to Reveal Role
+</button>
+</div>
+<!-- CARD BACK (Revealed Secret Word or Imposter) -->
+<div id="student-card-back" class="flip-card-back flex flex-col items-center justify-center p-8 text-center border-4 shadow-2xl cursor-pointer" onclick="window.toggleStudentCard(false)">
+<div id="student-role-badge" class="px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-4">
+Category: --
+</div>
+<div id="student-role-icon" class="text-6xl mb-3">
+🎁
+</div>
+<p id="student-role-subtitle" class="text-sm font-bold uppercase tracking-widest opacity-90 mb-1">
+You Are An Elf
+</p>
+<h2 id="student-role-main-text" class="text-4xl font-bold mb-3 leading-tight">
+--
+</h2>
+<p id="student-role-instruction" class="text-sm sm:text-base max-w-xs leading-relaxed opacity-95">
+--
+</p>
+</div>
+</div>
+</div>
+<!-- Quick Hide Screen Button -->
+<button id="btn-toggle-privacy" onclick="window.toggleStudentCard()" class="btn-festive w-full py-4 rounded-2xl bg-white text-slate-900 font-display text-xl font-bold shadow-xl border-b-4 border-slate-300 flex items-center justify-center gap-2">
+<span>🙈</span> <span id="btn-toggle-privacy-text">Reveal Role</span>
+</button>
+</section>
+</main>
+<!-- Custom Confirm Modal -->
+<div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+<div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center border border-white/20">
+<div class="text-4xl mb-3">❄️</div>
+<h3 class="font-display text-2xl font-bold text-white mb-2">Leave Room?</h3>
+<p class="text-sky-100/80 mb-6">You will return to the main menu and disconnect from the current room.</p>
+<div class="flex gap-3">
+<button onclick="window.closeConfirmModal()" class="btn-festive flex-1 py-3 rounded-xl bg-white/15 text-white font-bold">
+Stay
+</button>
+<button onclick="window.confirmLeaveRoom()" class="btn-festive flex-1 py-3 rounded-xl bg-rose-500 text-white font-bold">
+Leave
+</button>
+</div>
+</div>
+</div>
+<!-- Custom Toast Message -->
+<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-amber-300/40 text-white font-semibold text-sm shadow-2xl">
+</div>
+<!-- Firebase Modular SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* =========================================
+   FIREBASE SETUP
+   Paste the config object from your own Firebase project here
+   (Firebase console > Project settings > Your apps > Web app > Config).
+   See README.md for the 10-minute setup.
+   ========================================= */
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY_HERE",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "PASTE_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+const ROOMS_COLLECTION = "holiday_imposter_rooms";
+
+const configReady = !String(FIREBASE_CONFIG.apiKey).startsWith("PASTE_");
+let db = null;
+let auth = null;
+let currentUser = null;
+let unsubscribeRoom = null;
+
+if (configReady) {
+  const app = initializeApp(FIREBASE_CONFIG);
+  db = getFirestore(app);
+  auth = getAuth(app);
+}
+
+async function initAuth() {
+  const dot = document.getElementById("conn-dot");
+  const txt = document.getElementById("conn-text");
+  if (!configReady) {
+    dot.className = "w-2 h-2 rounded-full bg-rose-400";
+    txt.textContent = "Not set up";
+    showHomeError("This copy of the game isn't connected to Firebase yet. Paste your Firebase config into index.html (see README).");
+    return;
+  }
+  try {
+    const cred = await signInAnonymously(auth);
+    currentUser = cred.user;
+    dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+    txt.textContent = "Live Sync Ready";
+  } catch (err) {
+    console.error("Auth error:", err);
+    dot.className = "w-2 h-2 rounded-full bg-rose-400";
+    txt.textContent = "Offline";
+    showHomeError("Could not connect to live sync. Please refresh the page.");
+  }
+}
+
+function getRoomDocRef(code) {
+  return doc(db, ROOMS_COLLECTION, code.toUpperCase());
+}
+
+/* =========================================
+   GAME DATA: Classroom-Friendly Holiday Words
+   ========================================= */
+const CATEGORIES = {
+  "All Mixed": { icon: "✨", words: [] },
+  "Holiday Movies": {
+    icon: "🎬",
+    words: [
+      "Home Alone", "Elf", "The Polar Express", "The Grinch", "Frosty the Snowman",
+      "Rudolph", "Klaus", "A Charlie Brown Christmas", "The Santa Clause", "Arthur Christmas",
+      "Frozen", "Rise of the Guardians", "Abominable", "Noelle", "The Christmas Chronicles"
+    ]
+  },
+  "Winter Treats": {
+    icon: "🍪",
+    words: [
+      "Hot Chocolate", "Gingerbread House", "Candy Cane", "Sugar Cookie", "Peppermint Bark",
+      "Apple Cider", "Marshmallows", "Fruitcake", "Snow Cone", "Eggnog",
+      "Shortbread", "S'mores", "Cinnamon Roll", "Churro", "Fudge"
+    ]
+  },
+  "Holiday Traditions": {
+    icon: "🕯️",
+    words: [
+      "Gift Exchange", "Caroling", "Ugly Sweater Day", "Decorating a Tree", "Lighting Candles",
+      "Writing a Wish List", "Cookie Swap", "Movie Marathon", "Countdown to Midnight",
+      "Sending Holiday Cards", "Pajama Day", "Hanging Stockings", "Family Dinner", "Volunteer Toy Drive"
+    ]
+  },
+  "Winter Activities": {
+    icon: "⛷️",
+    words: [
+      "Snowball Fight", "Building a Snowman", "Sledding", "Ice Skating", "Making Snow Angels",
+      "Snowboarding", "Skiing", "Building a Snow Fort", "Ice Fishing", "Snowshoeing",
+      "Hockey", "Cozying by a Fireplace", "Board Game Night", "Watching Snow Fall"
+    ]
+  },
+  "Festive Objects": {
+    icon: "🎄",
+    words: [
+      "Snow Globe", "Twinkle Lights", "Mittens", "Wool Scarf", "Fireplace",
+      "Reindeer", "Sleigh Bells", "Wrapped Present", "Winter Boots", "Earmuffs",
+      "Wreath", "Tinsel", "Pinecone", "Icicle", "Puffy Jacket"
+    ]
+  }
+};
+const TEACHER_PROMPTS = [
+  "What does it smell or taste like?",
+  "Is this usually found indoors, outdoors, or both?",
+  "Would you describe it as hot, cold, or room temperature?",
+  "What color do you picture when you think of this?",
+  "Does this make a specific sound?",
+  "Who in our school or your family loves this the most?",
+  "Describe it in only THREE words!",
+  "Would you use this in the morning, afternoon, or at night?",
+  "How big is it compared to a backpack?",
+  "If this had a superpower, what would it be?",
+  "Is it soft, crunchy, fuzzy, sparkly, or noisy?"
+];
+const CODE_WORDS = ["SNOW", "MINT", "GIFT", "SLED", "STAR", "PINE", "COZY", "BELL", "ELF1", "YULE", "GLOW", "WISH", "ICEY", "COLD", "FIRE"];
+
+/* =========================================
+   APP STATE
+   ========================================= */
+const state = {
+  roleMode: null, // 'teacher' | 'student'
+  roomCode: null,
+  playerName: "",
+  selectedCategory: "All Mixed",
+  imposterCount: 1,
+  soundEnabled: true,
+  lastPlayerCount: 0,
+  lastRoomStatus: null,
+  isStudentCardFlipped: false,
+  timerSeconds: 180,
+  defaultTimerSeconds: 180,
+  timerInterval: null,
+  isTimerRunning: false,
+  promptIndex: 0,
+  startingRound: false
+};
+
+/* =========================================
+   SNOWFLAKES & UI HELPERS
+   ========================================= */
+function createSnowflakes() {
+  const container = document.getElementById("snow-container");
+  for (let i = 0; i < 28; i++) {
+    const flake = document.createElement("div");
+    flake.className = "snowflake";
+    flake.textContent = ["❄", "❅", "❆", "•"][Math.floor(Math.random() * 4)];
+    flake.style.left = Math.random() * 100 + "vw";
+    flake.style.fontSize = (Math.random() * 14 + 10) + "px";
+    flake.style.animationDuration = (Math.random() * 8 + 8) + "s";
+    flake.style.animationDelay = (Math.random() * 10) + "s";
+    container.appendChild(flake);
+  }
+}
+createSnowflakes();
+
+window.showScreen = function(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(`screen-${id}`).classList.add("active");
+  if (id !== "teacher-playing") stopTimer();
+};
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+}
+
+function showHomeError(msg) {
+  const el = document.getElementById("home-error");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+window.handleHeaderClick = function() {
+  if (state.roomCode) {
+    document.getElementById("confirm-modal").classList.remove("hidden");
+  } else {
+    window.showScreen("home");
+  }
+};
+window.closeConfirmModal = function() {
+  document.getElementById("confirm-modal").classList.add("hidden");
+};
+window.confirmLeaveRoom = function() {
+  window.closeConfirmModal();
+  if (unsubscribeRoom) {
+    unsubscribeRoom();
+    unsubscribeRoom = null;
+  }
+  stopTimer();
+  state.roomCode = null;
+  state.roleMode = null;
+  state.lastRoomStatus = null;
+  window.showScreen("home");
+};
+
+/* =========================================
+   WEB AUDIO API SOUND EFFECTS
+   ========================================= */
+let audioCtx = null;
+function tone(type, freq, start, dur, vol, endFreq) {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = type;
+  o.frequency.setValueAtTime(freq, start);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, start + dur * 0.8);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  o.start(start); o.stop(start + dur);
+}
+function playSound(type) {
+  if (!state.soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    if (type === "join") {
+      tone("sine", 523, now, 0.18, 0.08, 784);
+    } else if (type === "flip") {
+      tone("sine", 480, now, 0.15, 0.1, 840);
+    } else if (type === "reveal") {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => tone("triangle", f, now + i * 0.08, 0.35, 0.09));
+    } else if (type === "alarm") {
+      [440, 554, 440].forEach((f, i) => tone("sine", f, now + i * 0.2, 0.18, 0.14));
+    } else if (type === "click") {
+      tone("sine", 600, now, 0.06, 0.06);
+    }
+  } catch (e) {
+    console.warn("Audio skipped:", e);
+  }
+}
+window.toggleSound = function() {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔔" : "🔕";
+  document.getElementById("sound-label").textContent = state.soundEnabled ? "Sound On" : "Sound Off";
+  if (state.soundEnabled) playSound("click");
+};
+
+/* =========================================
+   TEACHER: CREATE ROOM & LIVE SYNC
+   ========================================= */
+function generateRoomCode() {
+  if (Math.random() < 0.65) {
+    return CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)];
+  }
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let res = "";
+  for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
+  return res;
+}
+
+function renderTeacherCategories() {
+  const grid = document.getElementById("teacher-category-grid");
+  grid.innerHTML = "";
+  Object.keys(CATEGORIES).forEach(cat => {
+    const info = CATEGORIES[cat];
+    const isSelected = state.selectedCategory === cat;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.onclick = () => window.selectTeacherCategory(cat);
+    btn.className = `btn-festive p-2.5 sm:p-3 rounded-xl border-2 text-left flex items-center gap-2 transition-all ${
+      isSelected
+        ? "border-amber-300 bg-amber-400/20 text-white shadow-md"
+        : "border-white/15 bg-slate-900/40 text-sky-100 hover:bg-white/10"
+    }`;
+    btn.innerHTML = `<span class="text-xl">${info.icon}</span><span class="font-display font-semibold text-xs sm:text-sm leading-tight">${cat}</span>`;
+    grid.appendChild(btn);
+  });
+}
+
+window.selectTeacherCategory = function(cat) {
+  playSound("click");
+  state.selectedCategory = cat;
+  renderTeacherCategories();
+};
+
+window.setImposterCount = function(count) {
+  playSound("click");
+  state.imposterCount = count;
+  document.querySelectorAll(".imp-btn").forEach(btn => {
+    const val = parseInt(btn.getAttribute("data-imp"), 10);
+    if (val === count) {
+      btn.className = "imp-btn btn-festive py-3 rounded-xl font-bold text-lg border-2 border-amber-300 bg-amber-400 text-slate-900 shadow-lg";
+    } else {
+      btn.className = "imp-btn btn-festive py-3 rounded-xl font-bold text-lg border-2 border-white/15 bg-white/10 text-white hover:bg-white/20";
+    }
+  });
+};
+
+window.copyRoomCode = function() {
+  if (!state.roomCode) return;
+  const input = document.createElement("textarea");
+  input.value = state.roomCode;
+  document.body.appendChild(input);
+  input.select();
+  document.execCommand("copy");
+  document.body.removeChild(input);
+  showToast(`Copied Room Code: ${state.roomCode}`);
+};
+
+window.createTeacherRoom = async function() {
+  if (!currentUser) {
+    showHomeError(configReady
+      ? "Still connecting to live sync. Try again in a moment!"
+      : "This copy of the game isn't connected to Firebase yet (see README).");
+    return;
+  }
+  playSound("click");
+  try {
+    // Pick a code that isn't already an active room (avoids two classes sharing a room)
+    let code = generateRoomCode();
+    for (let tries = 0; tries < 8; tries++) {
+      const existing = await getDoc(getRoomDocRef(code));
+      const stale = existing.exists() && (Date.now() - (existing.data().createdAt || 0)) > 6 * 60 * 60 * 1000;
+      if (!existing.exists() || stale) break;
+      code = generateRoomCode();
+    }
+    state.roleMode = 'teacher';
+    state.roomCode = code;
+    state.lastPlayerCount = 0;
+    await setDoc(getRoomDocRef(code), {
+      roomCode: code,
+      hostId: currentUser.uid,
+      createdAt: Date.now(),
+      status: 'lobby',
+      category: state.selectedCategory,
+      secretWord: '',
+      imposterCount: state.imposterCount,
+      timerSeconds: 180,
+      timerRunning: false,
+      players: {}
+    });
+    renderTeacherCategories();
+    document.getElementById("teacher-room-code").textContent = code;
+    document.getElementById("playing-room-code").textContent = code;
+    window.showScreen("teacher-lobby");
+    subscribeToRoom(code);
+  } catch (err) {
+    console.error("Failed to create room:", err);
+    state.roomCode = null;
+    state.roleMode = null;
+    showHomeError("Could not create room. Please try again.");
+  }
+};
+
+window.kickPlayer = async function(playerId) {
+  if (!currentUser || !state.roomCode) return;
+  playSound("click");
+  try {
+    // Delete only this one player, so simultaneous joins are never overwritten
+    await updateDoc(getRoomDocRef(state.roomCode), { [`players.${playerId}`]: deleteField() });
+  } catch (err) {
+    console.error("Kick error:", err);
+  }
+};
+
+window.startTeacherRound = async function() {
+  if (!currentUser || !state.roomCode || state.startingRound) return;
+  state.startingRound = true;
+  const msg = document.getElementById("teacher-lobby-msg");
+  try {
+    const roomRef = getRoomDocRef(state.roomCode);
+    const snap = await getDoc(roomRef);
+    if (!snap.exists()) return;
+    const data = snap.data();
+    const players = data.players || {};
+    const ids = Object.keys(players);
+    if (ids.length < 3) {
+      msg.textContent = "Wait for at least 3 students to join before starting!";
+      if (data.status !== 'lobby') await updateDoc(roomRef, { status: 'lobby', timerRunning: false });
+      return;
+    }
+    msg.textContent = "";
+    // Pick category & word
+    let poolCategory = state.selectedCategory;
+    if (poolCategory === "All Mixed") {
+      const cats = Object.keys(CATEGORIES).filter(c => c !== "All Mixed");
+      poolCategory = cats[Math.floor(Math.random() * cats.length)];
+    }
+    const words = CATEGORIES[poolCategory].words;
+    const secretWord = words[Math.floor(Math.random() * words.length)];
+    // Assign imposters (Fisher-Yates shuffle for a fair pick)
+    const impCount = Math.min(state.imposterCount, Math.max(1, ids.length - 2));
+    const shuffled = [...ids];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    const imposterIds = new Set(shuffled.slice(0, impCount));
+    // Update each player's role by field path so a student joining right now isn't erased
+    const update = {
+      status: 'playing',
+      category: poolCategory,
+      secretWord: secretWord,
+      imposterCount: impCount,
+      timerSeconds: 180,
+      timerRunning: true
+    };
+    ids.forEach(id => {
+      update[`players.${id}.role`] = imposterIds.has(id) ? 'imposter' : 'elf';
+    });
+    playSound("reveal");
+    state.timerSeconds = state.defaultTimerSeconds;
+    updateTimerDisplay();
+    state.promptIndex = Math.floor(Math.random() * TEACHER_PROMPTS.length);
+    document.getElementById("prompt-tip-text").textContent = `"${TEACHER_PROMPTS[state.promptIndex]}"`;
+    await updateDoc(roomRef, update);
+    startTimer();
+  } catch (err) {
+    console.error("Start round error:", err);
+    msg.textContent = "Couldn't start the round. Please try again.";
+    showToast("Couldn't start the round. Please try again.");
+  } finally {
+    state.startingRound = false;
+  }
+};
+
+window.revealResults = async function() {
+  if (!currentUser || !state.roomCode) return;
+  stopTimer();
+  playSound("reveal");
+  try {
+    await updateDoc(getRoomDocRef(state.roomCode), { status: 'reveal', timerRunning: false });
+  } catch (err) {
+    console.error("Reveal error:", err);
+    showToast("Couldn't reveal. Please try again.");
+  }
+};
+
+window.nextRoundSameRoom = function() {
+  window.startTeacherRound();
+};
+
+window.returnToTeacherLobby = async function() {
+  if (!currentUser || !state.roomCode) return;
+  playSound("click");
+  try {
+    await updateDoc(getRoomDocRef(state.roomCode), { status: 'lobby', timerRunning: false });
+  } catch (err) {
+    console.error("Lobby error:", err);
+  }
+};
+
+/* =========================================
+   TEACHER TIMER CONTROLS
+   ========================================= */
+function startTimer() {
+  stopTimer();
+  state.isTimerRunning = true;
+  document.getElementById("timer-toggle-btn").textContent = "⏸ Pause";
+  state.timerInterval = setInterval(() => {
+    if (state.timerSeconds > 0) {
+      state.timerSeconds--;
+      updateTimerDisplay();
+      if (state.timerSeconds === 0) {
+        playSound("alarm");
+        stopTimer();
+        document.getElementById("timer-toggle-btn").textContent = "▶ Start";
+      }
+    }
+  }, 1000);
+}
+function stopTimer() {
+  state.isTimerRunning = false;
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+  const btn = document.getElementById("timer-toggle-btn");
+  if (btn) btn.textContent = "▶ Resume";
+}
+window.toggleTimer = function() {
+  playSound("click");
+  if (state.isTimerRunning) stopTimer();
+  else {
+    if (state.timerSeconds === 0) {
+      state.timerSeconds = state.defaultTimerSeconds;
+      updateTimerDisplay();
+    }
+    startTimer();
+  }
+};
+window.adjustTimer = function(delta) {
+  playSound("click");
+  state.timerSeconds = Math.max(0, state.timerSeconds + delta);
+  updateTimerDisplay();
+};
+window.resetTimer = function() {
+  playSound("click");
+  state.timerSeconds = state.defaultTimerSeconds;
+  updateTimerDisplay();
+};
+function updateTimerDisplay() {
+  const m = Math.floor(state.timerSeconds / 60);
+  const s = state.timerSeconds % 60;
+  const display = document.getElementById("teacher-timer-display");
+  display.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  if (state.timerSeconds <= 20 && state.timerSeconds > 0) display.classList.add("timer-urgent");
+  else display.classList.remove("timer-urgent");
+}
+window.nextPromptTip = function() {
+  playSound("click");
+  state.promptIndex = (state.promptIndex + 1) % TEACHER_PROMPTS.length;
+  document.getElementById("prompt-tip-text").textContent = `"${TEACHER_PROMPTS[state.promptIndex]}"`;
+};
+
+/* =========================================
+   STUDENT: JOIN ROOM & PRIVACY CARD
+   ========================================= */
+window.openStudentJoin = function() {
+  playSound("click");
+  document.getElementById("join-error").classList.add("hidden");
+  window.showScreen("student-join");
+  setTimeout(() => document.getElementById("input-room-code").focus(), 150);
+};
+
+window.joinStudentRoom = async function() {
+  if (!currentUser) {
+    showJoinError(configReady
+      ? "Connecting to live sync... please wait a second!"
+      : "This copy of the game isn't connected to Firebase yet (see README).");
+    return;
+  }
+  const codeInput = document.getElementById("input-room-code").value.trim().toUpperCase();
+  const nameInput = document.getElementById("input-student-name").value.trim();
+  if (codeInput.length !== 4) {
+    showJoinError("Please enter the 4-letter Room Code shown on the board.");
+    return;
+  }
+  if (!nameInput) {
+    showJoinError("Please enter your first name or nickname.");
+    return;
+  }
+  const btn = document.getElementById("btn-join-submit");
+  btn.disabled = true;
+  btn.textContent = "Joining...";
+  try {
+    const roomRef = getRoomDocRef(codeInput);
+    const snap = await getDoc(roomRef);
+    if (!snap.exists()) {
+      showJoinError(`Room "${codeInput}" not found. Double-check the code on the board!`);
+      return;
+    }
+    // Write only this student's entry (field path), so 25 kids joining at once don't erase each other
+    await updateDoc(roomRef, {
+      [`players.${currentUser.uid}`]: {
+        id: currentUser.uid,
+        name: nameInput,
+        role: 'elf',
+        joinedAt: Date.now(),
+        ready: true
+      }
+    });
+    document.getElementById("join-error").classList.add("hidden");
+    state.roleMode = 'student';
+    state.roomCode = codeInput;
+    state.playerName = nameInput;
+    state.lastRoomStatus = null;
+    document.getElementById("student-lobby-code").textContent = codeInput;
+    document.getElementById("student-lobby-name").textContent = nameInput;
+    document.getElementById("student-playing-code").textContent = codeInput;
+    document.getElementById("student-playing-name").textContent = nameInput;
+    playSound("join");
+    subscribeToRoom(codeInput);
+  } catch (err) {
+    console.error("Join error:", err);
+    showJoinError("Could not join room. Please try again.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Join Game 🎄";
+  }
+};
+
+function showJoinError(msg) {
+  const el = document.getElementById("join-error");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+window.toggleStudentCard = function(forceState) {
+  const nextState = typeof forceState === 'boolean' ? forceState : !state.isStudentCardFlipped;
+  state.isStudentCardFlipped = nextState;
+  const card = document.getElementById("student-role-card");
+  const btnText = document.getElementById("btn-toggle-privacy-text");
+  if (nextState) {
+    playSound("flip");
+    card.classList.add("is-flipped");
+    btnText.textContent = "Hide Screen";
+  } else {
+    playSound("click");
+    card.classList.remove("is-flipped");
+    btnText.textContent = "Reveal Role";
+  }
+};
+
+/* =========================================
+   REAL-TIME FIRESTORE LISTENER (onSnapshot)
+   ========================================= */
+function subscribeToRoom(code) {
+  if (unsubscribeRoom) unsubscribeRoom();
+  unsubscribeRoom = onSnapshot(
+    getRoomDocRef(code),
+    (snap) => {
+      if (!snap.exists()) {
+        showToast("This room was closed.");
+        window.confirmLeaveRoom();
+        return;
+      }
+      const data = snap.data();
+      if (state.roleMode === 'teacher') handleTeacherSnapshot(data);
+      else if (state.roleMode === 'student') handleStudentSnapshot(data);
+    },
+    (err) => {
+      console.error("Snapshot error:", err);
+      showToast("Lost connection to the room. Try refreshing.");
+    }
+  );
+}
+
+function handleTeacherSnapshot(data) {
+  const players = data.players || {};
+  const playerList = Object.values(players).sort((a, b) => a.joinedAt - b.joinedAt);
+  if (playerList.length > state.lastPlayerCount && data.status === 'lobby') playSound("join");
+  state.lastPlayerCount = playerList.length;
+  document.getElementById("teacher-player-count").textContent = playerList.length;
+  const roster = document.getElementById("teacher-roster");
+  if (playerList.length === 0) {
+    roster.innerHTML = `<div class="col-span-full text-center text-sky-200/60 py-10">Waiting for students to join with code <strong class="text-amber-300">${escapeHtml(data.roomCode)}</strong>...</div>`;
+  } else {
+    roster.innerHTML = playerList.map(p => `
+<div class="flex items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2">
+<span class="font-display font-semibold text-white truncate text-sm sm:text-base">${escapeHtml(p.name)}</span>
+<button onclick="window.kickPlayer('${escapeHtml(p.id)}')" title="Remove student" class="text-rose-300 hover:text-rose-100 text-xs font-bold px-1.5 py-0.5 rounded hover:bg-rose-500/30">✕</button>
+</div>
+`).join("");
+  }
+  if (data.status === 'lobby') {
+    window.showScreen("teacher-lobby");
+  } else if (data.status === 'playing') {
+    document.getElementById("playing-category").textContent = data.category;
+    document.getElementById("playing-imposters").textContent = data.imposterCount;
+    window.showScreen("teacher-playing");
+  } else if (data.status === 'reveal') {
+    renderResultsScreen(data, true);
+  }
+  state.lastRoomStatus = data.status;
+}
+
+function handleStudentSnapshot(data) {
+  const players = data.players || {};
+  const me = players[currentUser.uid];
+  if (!me) {
+    showToast("You were removed from the room.");
+    window.confirmLeaveRoom();
+    return;
+  }
+  if (data.status === 'lobby') {
+    state.isStudentCardFlipped = false;
+    document.getElementById("student-role-card").classList.remove("is-flipped");
+    document.getElementById("btn-toggle-privacy-text").textContent = "Reveal Role";
+    window.showScreen("student-lobby");
+  } else if (data.status === 'playing') {
+    // Only reset card flip when a brand-new round starts
+    if (state.lastRoomStatus !== 'playing') {
+      state.isStudentCardFlipped = false;
+      document.getElementById("student-role-card").classList.remove("is-flipped");
+      document.getElementById("btn-toggle-privacy-text").textContent = "Reveal Role";
+      playSound("reveal");
+    }
+    populateStudentCard(me, data);
+    window.showScreen("student-playing");
+  } else if (data.status === 'reveal') {
+    if (state.lastRoomStatus !== 'reveal') playSound("reveal");
+    renderResultsScreen(data, false);
+  }
+  state.lastRoomStatus = data.status;
+}
+
+function populateStudentCard(me, data) {
+  const cardBack = document.getElementById("student-card-back");
+  const badge = document.getElementById("student-role-badge");
+  const icon = document.getElementById("student-role-icon");
+  const subtitle = document.getElementById("student-role-subtitle");
+  const mainText = document.getElementById("student-role-main-text");
+  const instruction = document.getElementById("student-role-instruction");
+  badge.textContent = `Category: ${data.category}`;
+  if (me.role === 'imposter') {
+    cardBack.className = "flip-card-back flex flex-col items-center justify-center p-8 text-center border-4 shadow-2xl cursor-pointer bg-gradient-to-br from-rose-700 via-red-800 to-slate-900 border-rose-400 text-white";
+    badge.className = "px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-4 bg-white/20 text-amber-200 border border-white/20";
+    icon.textContent = "🕵️";
+    subtitle.textContent = "Shhh! Blend In!";
+    mainText.textContent = "YOU ARE THE IMPOSTER!";
+    instruction.textContent = "Blend in! Give a vague clue that fits the category so nobody suspects you.";
+  } else {
+    cardBack.className = "flip-card-back flex flex-col items-center justify-center p-8 text-center border-4 shadow-2xl cursor-pointer bg-gradient-to-br from-emerald-700 via-teal-800 to-slate-900 border-amber-300 text-white";
+    badge.className = "px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-4 bg-amber-300/20 text-amber-300 border border-amber-300/30";
+    icon.textContent = (CATEGORIES[data.category] && CATEGORIES[data.category].icon) || "🎁";
+    subtitle.textContent = "YOU ARE AN ELF";
+    mainText.textContent = data.secretWord;
+    instruction.textContent = "Give a subtle clue that proves you know the word without making it too obvious!";
+  }
+}
+
+function renderResultsScreen(data, isTeacher) {
+  const players = Object.values(data.players || {});
+  const imposters = players.filter(p => p.role === 'imposter');
+  document.getElementById("results-imposters").innerHTML = imposters.length
+    ? imposters.map(p => `<span class="px-4 py-1.5 rounded-xl bg-rose-600/80 border border-rose-300/40 shadow-md">${escapeHtml(p.name)}</span>`).join("")
+    : `<span class="text-white/80">None</span>`;
+  document.getElementById("results-word").textContent = data.secretWord || "--";
+  document.getElementById("results-category").textContent = `Category: ${data.category}`;
+  const teacherActions = document.getElementById("results-teacher-actions");
+  const studentWaiting = document.getElementById("results-student-waiting");
+  if (isTeacher) {
+    teacherActions.classList.remove("hidden");
+    teacherActions.classList.add("grid");
+    studentWaiting.classList.add("hidden");
+  } else {
+    teacherActions.classList.add("hidden");
+    teacherActions.classList.remove("grid");
+    studentWaiting.classList.remove("hidden");
+  }
+  window.showScreen("results");
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = String(str ?? "");
+  return div.innerHTML.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+}
+
+initAuth();
+</script>
+</body>
+</html>
