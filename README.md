@@ -7,9 +7,9 @@ Everyone except the imposter(s) gets the secret holiday word.
 
 The game syncs live through Google Firebase, so it needs its own free Firebase project.
 
-1. Go to https://console.firebase.google.com and click **Create a project** (Analytics can be turned off).
-2. **Build > Authentication > Get started > Sign-in method**: enable **Anonymous**.
-3. **Build > Firestore Database > Create database** (any location, start in production mode).
+1. Go to https://console.firebase.google.com and create a project (Analytics can be turned off).
+2. **Security > Authentication > Get started > Sign-in method**: turn on **Anonymous** and save.
+3. **Databases & Storage > Firestore Database > Create database** (any location, production mode).
    On the **Rules** tab, paste this and click **Publish**:
 
    ```
@@ -22,8 +22,9 @@ The game syncs live through Google Firebase, so it needs its own free Firebase p
      }
    }
    ```
-4. **Project settings (gear) > Your apps > Web (</>)**: register an app, then copy the `firebaseConfig` values
-   into the `FIREBASE_CONFIG` block near the top of the `<script>` in `index.html`.
+4. On **Project Overview**, click the web icon (**</>**) to register a web app (leave Firebase Hosting unchecked).
+   Copy the `firebaseConfig` values into the `FIREBASE_CONFIG` block near the top of the `<script>` in `index.html`.
+   If you closed that screen, the values are under **Settings > General > Your apps**.
    (These values are meant to be public. It is safe to put them on GitHub.)
 
 ## Hosting on GitHub Pages
